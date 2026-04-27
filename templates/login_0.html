@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <style>#error { color: red; margin: 10px 0; }</style>
+</head>
+<body>
+    <h2>Identification</h2>
+    <input id="name" type="text" placeholder="Pseudo">
+    <input id="password" type="password" placeholder="Mot de passe">
+    <br><br>
+    <button id="loginBtn">Login</button>
+    <button id="registerBtn">Register</button>
+    
+    <div id="error"></div>
+
+    <script>
+        const nameInput = document.getElementById("name");
+        const passwordInput = document.getElementById("password");
+        const errorDiv = document.getElementById("error");
+
+        async function doAuth(path) {
+            errorDiv.innerText = "";
+            const res = await fetch(path, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    name: nameInput.value,
+                    password: passwordInput.value
+                })
+            });
+
+            if (res.ok) {
+                window.location = "/chat";
+            } else {
+                const data = await res.json();
+                errorDiv.innerText = data.detail || "Erreur inconnue";
+            }
+        }
+
+        document.getElementById("loginBtn").onclick = () => doAuth("/login");
+        document.getElementById("registerBtn").onclick = () => doAuth("/register");
+    </script>
+</body>
+</html>
